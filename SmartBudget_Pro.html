@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNzYxMDc4NzUzNTEwOTQxNzc5NiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzE5ODA4MTI0Yzg2ZTkwMWNfU21hcnRCdWRnZXRfUHJvLmh0bWwtMzgxIn0sImV4cCI6MTc5Njk5MjgwMCwiaWF0IjoxNzk2OTg5MjAwLCJhbGciOiJSUzI1NiJ9.NBGv3CD4KozB0DrUjDlLdIiEJw6UBYl9H2mYwZdo90aVxoxQsyzFdXitq9qSlOsb2STz0DmNsIDuvg-KEg5v_klQQO6TiRhFOSD_qhe--alwxPdVUKK9GhMy7u9q5tR8Tggv85F5ASVmNNczoh5gXtgvA2gZBBFtKlY1z7VLPOgnp6yV1umYQJEojk17TcpDvw9ixtn2wisLF6hWAQO32_AfkrLGhYfnLmJmS-cSUQbeb53b4EMh5_EP6ILR3u3QZ8of8921Lq4yysdQECUiRjENQDQkofq9Ulg9aCbg3F3MvCUO7Bd5e4QgRvdo46rTWVVShp8_Km-odjIGAOEdkg","c_19808124c86e901c_SmartBudget_Pro.html-381")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.8-flash","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SmartBudget Pro</title>
+
+    <!-- Meta tag PWA per installazione nativa WebAPK su Android e Standalone su iOS -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SmartBudget Pro">
+    <meta name="application-name" content="SmartBudget Pro">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="Tracciamento spese giornaliere, metodi di pagamento e salvadanaio automatico del risparmio.">
+
+    <!-- Icone e Manifest iniettati dinamicamente all'avvio -->
+    <link id="apple-icon" rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2310b981%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23047857%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22325%22%20font-family%3D%22sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%22230%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E%E2%82%AC%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E">
+    <link id="fav-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2310b981%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23047857%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%22256%22%20y%3D%22325%22%20font-family%3D%22sans-serif%22%20font-weight%3D%22800%22%20font-size%3D%22230%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E%E2%82%AC%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3C%2Fsvg%3E">
+    <link id="app-manifest" rel="manifest" href="blob:https://19pcvg3v5uv03bp1hwhds1cxdnmf0enjs00hc9yq3h2fgszu7x-h1039199418.scf.usercontent.goog/10d4409c-f550-47dc-a607-870499d5e62f">
+
+    <style>
+        /* ==========================================================================
+           DESIGN TOKENS & VARIABILI TEMA (Fintech Moderno, Alto Contrasto, Zero CDN)
+           ========================================================================== */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: #f8fafc;
+            --bg-elevated: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --accent-soft: #d1fae5;
+            --accent-text: #065f46;
+            --danger: #e11d48;
+            --danger-soft: #ffe4e6;
+            --danger-text: #9f1239;
+            --warning: #d97706;
+            --hero-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.12);
+            --shadow-lg: 0 20px 35px -8px rgba(15, 23, 42, 0.25);
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #090d16;
+            --bg-surface: #111827;
+            --bg-surface-alt: #1f2937;
+            --bg-elevated: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #1f2937;
+            --accent: #10b981;
+            --accent-hover: #34d399;
+            --accent-soft: rgba(16, 185, 129, 0.16);
+            --accent-text: #34d399;
+            --danger: #fb7185;
+            --danger-soft: rgba(244, 63, 94, 0.16);
+            --danger-text: #fda4af;
+            --hero-bg: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+        }
+
+        /* ==========================================================================
+           RESET & LAYOUT MOBILE-FIRST
+           ========================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+            overscroll-behavior-y: none;
+        }
+
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
+
+        .app-shell {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* ==========================================================================
+           HEADER SUPERIORE & INDICATORE STORAGE
+           ========================================================================== */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+        }
+
+        .header-inner {
+            max-width: 520px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .storage-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #10b981;
+        }
+
+        .status-dot.ram {
+            background-color: #f59e0b;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.15s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.94);
+        }
+
+        .pill-btn {
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 11px;
+            border: none;
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .pill-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ==========================================================================
+           COMPONENTI CARD, BOTTONI E FORM
+           ========================================================================== */
+        .section {
+            display: none;
+            padding-top: 16px;
+            animation: fadeIn 0.18s ease-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 14px;
+        }
+
+        /* Selettore Data */
+        .date-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 8px 10px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .date-display {
+            position: relative;
+            text-align: center;
+            cursor: pointer;
+            padding: 4px 14px;
+            border-radius: 10px;
+        }
+
+        .date-display input[type="date"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .date-main {
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .date-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Hero Salvadanaio */
+        .hero-card {
+            background: var(--hero-bg);
+            color: #ffffff;
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .hero-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hero-value {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin: 6px 0 4px;
+            color: #34d399;
+        }
+
+        .hero-value.negative {
+            color: #fb7185;
+        }
+
+        .hero-sub {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        .budget-chip {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            padding: 7px 11px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        /* Card Saldo Giornaliero */
+        .daily-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 14px;
+        }
+
+        .daily-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+        }
+
+        .daily-amount-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .daily-amount {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--accent);
+        }
+
+        .daily-amount.over {
+            color: var(--danger);
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent-text);
+        }
+
+        .badge.over {
+            background: var(--danger-soft);
+            color: var(--danger-text);
+        }
+
+        .daily-spent-box {
+            text-align: right;
+        }
+
+        .daily-spent-val {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            background: var(--bg-surface-alt);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s;
+        }
+
+        .progress-fill.warn {
+            background: var(--warning);
+        }
+
+        .progress-fill.over {
+            background: var(--danger);
+        }
+
+        /* Lista Spese */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 18px 4px 10px;
+        }
+
+        .list-title {
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .count-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            font-size: 12px;
+            padding: 1px 8px;
+            border-radius: 999px;
+            color: var(--text-secondary);
+        }
+
+        .expense-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 13px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .exp-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .exp-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .exp-info {
+            min-width: 0;
+        }
+
+        .exp-title {
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .exp-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 3px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .pay-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-color);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .exp-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .exp-price {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .del-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .del-btn:hover, .del-btn:active {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .empty-box {
+            background: var(--bg-surface);
+            border: 1px dashed var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 32px 20px;
+            text-align: center;
+        }
+
+        .empty-box h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 10px 0 4px;
+        }
+
+        .empty-box p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* ==========================================================================
+           STATISTICHE E STORICO
+           ========================================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .stat-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .stat-val {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 4px 0 2px;
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .bar-row {
+            margin-bottom: 12px;
+        }
+
+        .bar-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .bar-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .history-row {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .history-row:active {
+            transform: scale(0.99);
+        }
+
+        /* ==========================================================================
+           FORM CONTROLS & PULSANTI AZIONE
+           ========================================================================== */
+        .field-group {
+            margin-bottom: 14px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .input-ctrl {
+            width: 100%;
+            background: var(--bg-surface-alt);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .input-ctrl:focus {
+            border-color: var(--accent);
+        }
+
+        .amount-wrapper {
+            position: relative;
+        }
+
+        .amount-input {
+            font-size: 30px;
+            font-weight: 800;
+            padding: 14px 44px 14px 16px;
+        }
+
+        .currency-suffix {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .chip-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .chip-grid.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .select-chip {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-surface-alt);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.12s ease;
+        }
+
+        .select-chip.active {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent-text);
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(5, 150, 105, 0.25);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 13px 15px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 9px;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.99);
+        }
+
+        .btn-danger {
+            width: 100%;
+            padding: 13px;
+            border-radius: 14px;
+            border: none;
+            background: var(--danger-soft);
+            color: var(--danger-text);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        /* ==========================================================================
+           BARRA DI NAVIGAZIONE INFERIORE FISSA
+           ========================================================================== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-inner {
+            max-width: 520px;
+            margin: 0 auto;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 8px;
+        }
+
+        .nav-item {
+            flex: 1;
+            height: 100%;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        .fab-wrap {
+            position: relative;
+            top: -14px;
+            padding: 0 8px;
+        }
+
+        .fab-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.38);
+            transition: transform 0.12s ease;
+        }
+
+        .fab-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* ==========================================================================
+           MODALI & TOAST
+           ========================================================================== */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.65);
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        @media (min-width: 540px) {
+            .modal-backdrop {
+                align-items: center;
+                padding: 16px;
+            }
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 500px;
+            background: var(--bg-surface);
+            border-radius: 26px 26px 0 0;
+            padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.22s ease-out;
+        }
+
+        @media (min-width: 540px) {
+            .modal-sheet {
+                border-radius: 26px;
+                padding: 24px;
+            }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(40px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .modal-head h2 {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .toast {
+            position: fixed;
+            top: 68px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            z-index: 60;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: var(--shadow-md);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .install-step-card {
+            background: var(--bg-surface-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+        }
+
+        .install-step-card h4 {
+            font-size: 13.5px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+
+        .install-step-card ol {
+            padding-left: 18px;
+            color: var(--text-secondary);
+        }
+
+        .install-step-card li {
+            margin-bottom: 4px;
+        }
+
+        .preset-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .preset-chip {
+            padding: 7px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface-alt);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .hidden-file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         HEADER SUPERIORE FISSO
+         ====================================================================== -->
+    <header class="top-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"></path>
+                        <path d="M2 9v1c0 1.1.9 2 2 2h1"></path>
+                        <path d="M16 11h.01"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">SmartBudget Pro</div>
+                    <div class="storage-badge" id="storage-status-badge" title="Stato memoria dati">
+                        <span class="status-dot" id="storage-dot"></span>
+                        <span id="storage-label">Salvataggio locale attivo</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" class="pill-btn" onclick="openInstallModal()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line>
+                    </svg>
+                    <span>Installa</span>
+                </button>
+                <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="Cambia tema">
+                    <svg id="theme-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         CONTENITORE PRINCIPALE
+         ====================================================================== -->
+    <main class="app-shell">
+
+        <!-- ==================================================================
+             VISTA 1: DASHBOARD GIORNALIERA
+             ================================================================== -->
+        <section id="view-dashboard" class="section active">
+            
+            <!-- Selettore Giorno -->
+            <div class="date-bar">
+                <button type="button" class="icon-btn" onclick="shiftDay(-1)" aria-label="Giorno precedente">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+
+                <div class="date-display">
+                    <div class="date-main">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        <span id="ui-date-main">Oggi</span>
+                    </div>
+                    <div class="date-sub" id="ui-date-sub">ven 11 dic 2026</div>
+                    <input type="date" id="ui-date-picker" onchange="setDateDirect(this.value)" aria-label="Scegli data">
+                </div>
+
+                <button type="button" class="icon-btn" id="btn-next-day" onclick="shiftDay(1)" aria-label="Giorno successivo" disabled="">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+
+            <!-- Hero Card: Risparmio Totale Maturato (Salvadanaio) -->
+            <div class="hero-card">
+                <div class="hero-top">
+                    <div>
+                        <div class="hero-label">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                            <span>Risparmio Totale Maturato</span>
+                        </div>
+                        <div class="hero-value" id="ui-total-savings">+30,00 €</div>
+                        <div class="hero-sub" id="ui-savings-period">Calcolato su 1 giorno (dal 11/12/2026)</div>
+                    </div>
+                    <button type="button" class="budget-chip" onclick="switchView('settings')">
+                        <span>Budget: <strong id="ui-budget-chip">30,00 €</strong>/g</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card Budget Rimanente del Giorno -->
+            <div class="card">
+                <div class="daily-header">
+                    <div>
+                        <div class="daily-title" id="ui-daily-title">Budget Rimanente di Oggi</div>
+                        <div class="daily-amount-row">
+                            <span class="daily-amount" id="ui-daily-remaining">+30,00 €</span>
+                            <span class="badge" id="ui-daily-badge">Risparmiato</span>
+                        </div>
+                    </div>
+                    <div class="daily-spent-box">
+                        <div class="date-sub">Speso</div>
+                        <div class="daily-spent-val" id="ui-daily-spent">0,00 €</div>
+                        <div class="date-sub">su <span id="ui-daily-budget-ref">30,00 €</span></div>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="ui-daily-progress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Elenco Spese del Giorno -->
+            <div class="list-header">
+                <div class="list-title">
+                    <span>Movimenti del giorno</span>
+                    <span class="count-pill" id="ui-day-count">0</span>
+                </div>
+                <button type="button" class="pill-btn" onclick="openExpenseModal()">+ Nuova spesa</button>
+            </div>
+
+            <div id="ui-expenses-list">
+                    <div class="empty-box">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                        <h3>Nessuna spesa registrata</h3>
+                        <p>Stai risparmiando l'intero budget giornaliero di 30,00 €. Tocca <strong>+</strong> in basso per aggiungere una spesa.</p>
+                    </div>
+                </div>
+        </section>
+
+        <!-- ==================================================================
+             VISTA 2: ANALISI & STORICO
+             ================================================================== -->
+        <section id="view-analytics" class="section">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Media Spesa / Giorno</div>
+                    <div class="stat-val" id="stat-avg">0,00 €</div>
+                    <div class="stat-sub" id="stat-avg-sub">Budget: 30,00 €/g</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Totale Uscite</div>
+                    <div class="stat-val" id="stat-spent">0,00 €</div>
+                    <div class="stat-sub" id="stat-days">Su 1 giorno</div>
+                </div>
+            </div>
+
+            <!-- Ripartizione Metodi di Pagamento -->
+            <div class="card">
+                <div class="list-title" style="margin-bottom: 14px;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                    <span>Ripartizione per Metodo di Pagamento</span>
+                </div>
+                <div id="ui-payment-bars"><p class="date-sub">Nessun dato disponibile. Registra la prima spesa!</p></div>
+            </div>
+
+            <!-- Ripartizione Categorie -->
+            <div class="card">
+                <div class="list-title" style="margin-bottom: 14px;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                    <span>Spese per Categoria</span>
+                </div>
+                <div id="ui-category-bars"><p class="date-sub">Nessuna categoria registrata.</p></div>
+            </div>
+
+            <!-- Riepilogo Giorno per Giorno -->
+            <div class="list-header">
+                <div class="list-title">Storico Giornaliero</div>
+                <span class="date-sub">Tocca per aprire il giorno</span>
+            </div>
+            <div id="ui-history-days">
+                    <button type="button" class="history-row" onclick="jumpToDay('2026-12-11')">
+                        <div>
+                            <div style="font-size: 14px; font-weight: 800;">Oggi</div>
+                            <div class="date-sub">ven 11 dic 2026 • 0 voci</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge " style="font-size: 12px;">+30,00 €</span>
+                            <div class="date-sub" style="margin-top: 3px;">Speso: 0,00 €</div>
+                        </div>
+                    </button>
+                </div>
+        </section>
+
+        <!-- ==================================================================
+             VISTA 3: BUDGET, BACKUP & SCARICA APP AUTONOMA
+             ================================================================== -->
+        <section id="view-settings" class="section">
+            
+            <!-- Imposta Budget Giornaliero -->
+            <div class="card">
+                <div class="list-title" style="margin-bottom: 4px;">Budget Giornaliero Preimpostato</div>
+                <p class="date-sub" style="margin-bottom: 12px;">La differenza non spesa ogni giorno si accumula automaticamente nel tuo risparmio totale.</p>
+                
+                <div class="field-group">
+                    <div class="amount-wrapper">
+                        <input type="number" id="set-budget-input" class="input-ctrl amount-input" step="0.50" min="1" inputmode="decimal" placeholder="30.00">
+                        <span class="currency-suffix">€</span>
+                    </div>
+                </div>
+
+                <div class="preset-row">
+                    <button type="button" class="preset-chip" onclick="applyBudgetPreset(15)">15 €</button>
+                    <button type="button" class="preset-chip" onclick="applyBudgetPreset(20)">20 €</button>
+                    <button type="button" class="preset-chip" onclick="applyBudgetPreset(30)">30 €</button>
+                    <button type="button" class="preset-chip" onclick="applyBudgetPreset(50)">50 €</button>
+                    <button type="button" class="preset-chip" onclick="applyBudgetPreset(75)">75 €</button>
+                </div>
+
+                <button type="button" class="btn-primary" onclick="saveBudgetSetting()">Salva Budget Giornaliero</button>
+            </div>
+
+            <!-- Data inizio conteggio -->
+            <div class="card">
+                <div class="list-title" style="margin-bottom: 4px;">Data Inizio Accumulo Risparmio</div>
+                <p class="date-sub" style="margin-bottom: 10px;">Giorno da cui iniziare il calcolo del salvadanaio.</p>
+                <input type="date" id="set-start-date" class="input-ctrl" onchange="saveStartDateSetting(this.value)">
+            </div>
+
+            <!-- Installazione & Download File Autonomo -->
+            <div class="card">
+                <div class="list-title" style="margin-bottom: 4px;">Installa o Scarica App Autonoma</div>
+                <p class="date-sub" style="margin-bottom: 12px;">Salva l'app sul dispositivo per usarla senza internet o installala nella schermata Home.</p>
+
+                <button type="button" class="btn-secondary" onclick="downloadStandaloneHTML()">
+                    <span>Scarica App (SmartBudget_Pro.html)</span>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                </button>
+
+                <button type="button" class="btn-secondary" onclick="openInstallModal()">
+                    <span>Guida Installazione Smartphone (Android / iOS)</span>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Backup & Ripristino Dati -->
+            <div class="card">
+                <div class="list-title" style="margin-bottom: 4px;">Backup e Sicurezza Dati</div>
+                <p class="date-sub" style="margin-bottom: 12px;">Esporta i tuoi movimenti in JSON (per ripristino completo) o CSV (per Excel), oppure importa un backup salvato.</p>
+
+                <button type="button" class="btn-secondary" onclick="exportJSON()">
+                    <span>Esporta Backup Completo (JSON)</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                </button>
+
+                <button type="button" class="btn-secondary" onclick="exportCSV()">
+                    <span>Esporta Tabella Spese (CSV / Excel)</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </button>
+
+                <button type="button" class="btn-secondary" onclick="document.getElementById('import-json-input').click()">
+                    <span>Importa Backup (JSON)</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </button>
+                <input type="file" id="import-json-input" class="hidden-file-input" accept=".json,application/json" onchange="importJSON(event)">
+
+                <button type="button" class="btn-danger" onclick="confirmResetAll()">Azzera tutti i dati</button>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ======================================================================
+         NAVIGAZIONE INFERIORE FISSA
+         ====================================================================== -->
+    <nav class="bottom-nav">
+        <div class="nav-inner">
+            <button type="button" class="nav-item active" id="nav-dashboard" onclick="switchView('dashboard')">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <span>Oggi</span>
+            </button>
+
+            <button type="button" class="nav-item" id="nav-analytics" onclick="switchView('analytics')">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                <span>Analisi</span>
+            </button>
+
+            <div class="fab-wrap">
+                <button type="button" class="fab-btn" onclick="openExpenseModal()" aria-label="Aggiungi spesa">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+            </div>
+
+            <button type="button" class="nav-item" id="nav-settings" onclick="switchView('settings')">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <span>Budget</span>
+            </button>
+
+            <button type="button" class="nav-item" onclick="downloadStandaloneHTML()">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Scarica</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ======================================================================
+         MODALE INSERIMENTO SPESA RAPIDA
+         ====================================================================== -->
+    <div class="modal-backdrop" id="modal-expense" onclick="if(event.target===this) closeExpenseModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <h2>Registra Spesa</h2>
+                <button type="button" class="icon-btn" onclick="closeExpenseModal()" aria-label="Chiudi">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <form id="expense-form" onsubmit="submitExpense(event)">
+                <!-- Importo -->
+                <div class="field-group">
+                    <label class="field-label" for="inp-amount">Importo Speso *</label>
+                    <div class="amount-wrapper">
+                        <input type="number" id="inp-amount" class="input-ctrl amount-input" step="0.01" min="0.01" required="" inputmode="decimal" placeholder="0,00">
+                        <span class="currency-suffix">€</span>
+                    </div>
+                </div>
+
+                <!-- Metodo di Pagamento -->
+                <div class="field-group">
+                    <label class="field-label">In che modo hai pagato? *</label>
+                    <div class="chip-grid" id="payment-chips-container">
+                <button type="button" class="select-chip active" onclick="selectPaymentChip('Carta di Debito/Bancomat')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                    <span>Bancomat / Debito</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectPaymentChip('Contanti')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+                    <span>Contanti</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectPaymentChip('Carta di Credito')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line><line x1="6" y1="15" x2="10" y2="15"></line></svg>
+                    <span>Carta Credito</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectPaymentChip('App/Wallet digitale')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                    <span>App / Wallet</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectPaymentChip('Bonifico')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 22 7 12 2"></polygon><line x1="6" y1="10" x2="6" y2="18"></line><line x1="10" y1="10" x2="10" y2="18"></line><line x1="14" y1="10" x2="14" y2="18"></line><line x1="18" y1="10" x2="18" y2="18"></line><line x1="2" y1="21" x2="22" y2="21"></line></svg>
+                    <span>Bonifico</span>
+                </button>
+            </div>
+                </div>
+
+                <!-- Categoria -->
+                <div class="field-group">
+                    <label class="field-label">Categoria *</label>
+                    <div class="chip-grid cols-3" id="category-chips-container">
+                <button type="button" class="select-chip active" onclick="selectCategoryChip('Alimentari')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    <span>Alimentari</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectCategoryChip('Ristorazione')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+                    <span>Ristorazione</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectCategoryChip('Trasporti')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"></path><circle cx="6.5" cy="16.5" r="2.5"></circle><circle cx="16.5" cy="16.5" r="2.5"></circle></svg>
+                    <span>Trasporti</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectCategoryChip('Casa/Bollette')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <span>Casa/Bollette</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectCategoryChip('Svago')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <span>Svago</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectCategoryChip('Salute')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                    <span>Salute</span>
+                </button>
+            
+                <button type="button" class="select-chip " onclick="selectCategoryChip('Altro')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+                    <span>Altro</span>
+                </button>
+            </div>
+                </div>
+
+                <!-- Data e Nota -->
+                <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px;" class="field-group">
+                    <div>
+                        <label class="field-label" for="inp-date">Data</label>
+                        <input type="date" id="inp-date" class="input-ctrl" required="">
+                    </div>
+                    <div>
+                        <label class="field-label" for="inp-note">Nota (opzionale)</label>
+                        <input type="text" id="inp-note" class="input-ctrl" placeholder="Es. Pranzo, Caffè...">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Salva Movimento</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODALE INSTALLAZIONE NATIVA SU SMARTPHONE
+         ====================================================================== -->
+    <div class="modal-backdrop" id="modal-install" onclick="if(event.target===this) closeInstallModal()">
+        <div class="modal-sheet">
+            <div class="modal-head">
+                <h2>Installa come App</h2>
+                <button type="button" class="icon-btn" onclick="closeInstallModal()" aria-label="Chiudi">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Bottone installazione diretta WebAPK se supportato dal browser -->
+            <div id="native-pwa-prompt-box" style="display: none; margin-bottom: 14px;">
+                <button type="button" class="btn-primary" onclick="triggerNativePWAInstall()">
+                    Installa Ora sul Dispositivo (WebAPK)
+                </button>
+            </div>
+
+            <div class="install-step-card">
+                <h4>1. Scarica il pacchetto App autonomo</h4>
+                <p style="color: var(--text-secondary); margin-bottom: 8px;">Se stai visualizzando l'app dentro una chat o anteprima, scarica prima il file HTML autonomo (funziona 100% offline senza internet):</p>
+                <button type="button" class="btn-secondary" style="margin-bottom: 0;" onclick="downloadStandaloneHTML()">
+                    <span>Scarica SmartBudget_Pro.html</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                </button>
+            </div>
+
+            <div class="install-step-card">
+                <h4>2. Installazione su Android (Chrome)</h4>
+                <ol>
+                    <li>Apri <strong>SmartBudget Pro</strong> in Google Chrome (via HTTPS/hosting gratuito o scheda browser).</li>
+                    <li>Tocca i <strong>tre puntini (⋮)</strong> in alto a destra.</li>
+                    <li>Seleziona <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>. Chrome genererà il pacchetto applicazione nativo (WebAPK) con icona e schermo intero.</li>
+                </ol>
+            </div>
+
+            <div class="install-step-card">
+                <h4>3. Installazione su iPhone / iPad (Safari)</h4>
+                <ol>
+                    <li>Apri l'app in <strong>Safari</strong>.</li>
+                    <li>Tocca il pulsante <strong>Condividi</strong> nella barra in basso.</li>
+                    <li>Seleziona <strong>Aggiungi alla schermata Home</strong> e conferma.</li>
+                </ol>
+            </div>
+
+            <button type="button" class="btn-primary" onclick="closeInstallModal()">Ho capito</button>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODALE CONFERMA AZIONE
+         ====================================================================== -->
+    <div class="modal-backdrop" id="modal-confirm" onclick="if(event.target===this) closeConfirmModal()">
+        <div class="modal-sheet" style="max-width: 380px;">
+            <div class="modal-head">
+                <h2 id="confirm-title">Conferma</h2>
+            </div>
+            <p id="confirm-text" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 18px;"></p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button type="button" class="btn-secondary" style="justify-content: center; margin: 0;" onclick="closeConfirmModal()">Annulla</button>
+                <button type="button" class="btn-danger" style="margin: 0;" id="confirm-yes-btn">Conferma</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifiche -->
+    <div class="toast" id="ui-toast"></div>
+
+    <!-- ======================================================================
+         MOTORE LOGICO APPLICAZIONE (ZERO DIPENDENZE ESTERNE)
+         ====================================================================== -->
+    <script>
+        "use strict";
+
+        /* ====================================================================
+           1. DEFINIZIONE METODI DI PAGAMENTO E CATEGORIE CON ICONE SVG INLINE
+           ==================================================================== */
+        const PAYMENT_METHODS = [
+            {
+                id: "Carta di Debito/Bancomat",
+                label: "Bancomat / Debito",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>'
+            },
+            {
+                id: "Contanti",
+                label: "Contanti",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>'
+            },
+            {
+                id: "Carta di Credito",
+                label: "Carta Credito",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>'
+            },
+            {
+                id: "App/Wallet digitale",
+                label: "App / Wallet",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>'
+            },
+            {
+                id: "Bonifico",
+                label: "Bonifico",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 22 7 12 2"/><line x1="6" y1="10" x2="6" y2="18"/><line x1="10" y1="10" x2="10" y2="18"/><line x1="14" y1="10" x2="14" y2="18"/><line x1="18" y1="10" x2="18" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/></svg>'
+            }
+        ];
+
+        const CATEGORIES = [
+            {
+                id: "Alimentari",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
+            },
+            {
+                id: "Ristorazione",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>'
+            },
+            {
+                id: "Trasporti",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>'
+            },
+            {
+                id: "Casa/Bollette",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+            },
+            {
+                id: "Svago",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+            },
+            {
+                id: "Salute",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'
+            },
+            {
+                id: "Altro",
+                svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>'
+            }
+        ];
+
+        /* ====================================================================
+           2. SISTEMA STORAGE RESILIENTE (localStorage + Fallback Automatico RAM)
+           ==================================================================== */
+        const DB_KEY = "smartbudget_pro_store_v1";
+        let storageAvailable = false;
+        let memoryFallbackStore = null;
+
+        function getTodayISO() {
+            const now = new Date();
+            const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+            return local.toISOString().split("T")[0];
+        }
+
+        let state = {
+            dailyBudget: 30.00,
+            startDate: getTodayISO(),
+            expenses: [],
+            theme: "light"
+        };
+
+        let activeDate = getTodayISO();
+        let formPayment = PAYMENT_METHODS[0].id;
+        let formCategory = CATEGORIES[0].id;
+        let deferredInstallPrompt = null;
+
+        function detectStorage() {
+            try {
+                const testKey = "__sb_test__";
+                window.localStorage.setItem(testKey, "1");
+                window.localStorage.removeItem(testKey);
+                storageAvailable = true;
+            } catch (err) {
+                storageAvailable = false;
+            }
+            updateStorageIndicator();
+        }
+
+        function updateStorageIndicator() {
+            const dot = document.getElementById("storage-dot");
+            const label = document.getElementById("storage-label");
+            if (storageAvailable) {
+                dot.className = "status-dot";
+                label.textContent = "Salvataggio locale attivo";
+            } else {
+                dot.className = "status-dot ram";
+                label.textContent = "Modalità RAM (usa Esporta JSON)";
+            }
+        }
+
+        function loadData() {
+            detectStorage();
+            try {
+                let raw = null;
+                if (storageAvailable) {
+                    raw = window.localStorage.getItem(DB_KEY);
+                } else {
+                    raw = memoryFallbackStore;
+                }
+
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === "object") {
+                        state = {
+                            dailyBudget: Number(parsed.dailyBudget) > 0 ? Number(parsed.dailyBudget) : 30.00,
+                            startDate: parsed.startDate || getTodayISO(),
+                            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                            theme: parsed.theme === "dark" ? "dark" : "light"
+                        };
+                    }
+                } else {
+                    saveData();
+                }
+            } catch (err) {
+                console.warn("Fallback stato iniziale:", err);
+            }
+        }
+
+        function saveData() {
+            const serialized = JSON.stringify(state);
+            memoryFallbackStore = serialized;
+            if (storageAvailable) {
+                try {
+                    window.localStorage.setItem(DB_KEY, serialized);
+                } catch (err) {
+                    storageAvailable = false;
+                    updateStorageIndicator();
+                }
+            }
+        }
+
+        /* ====================================================================
+           3. PWA MANIFEST & SERVICE WORKER DINAMICO (INSTALLAZIONE NATIVA)
+           ==================================================================== */
+        function initPWAInfrastructure() {
+            try {
+                const iconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+                    </linearGradient></defs>
+                    <rect width="512" height="512" rx="112" fill="url(#g)"/>
+                    <text x="256" y="325" font-family="sans-serif" font-weight="800" font-size="230" fill="#ffffff" text-anchor="middle">€</text>
+                </svg>`;
+                const iconUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSVG);
+
+                document.getElementById("apple-icon").href = iconUri;
+                document.getElementById("fav-icon").href = iconUri;
+
+                const manifestObj = {
+                    name: "SmartBudget Pro",
+                    short_name: "SmartBudget",
+                    description: "Gestione spese giornaliere e risparmio accumulato",
+                    start_url: window.location.href.split("#")[0],
+                    display: "standalone",
+                    background_color: "#090d16",
+                    theme_color: "#059669",
+                    orientation: "portrait",
+                    icons: [
+                        { src: iconUri, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                        { src: iconUri, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+                document.getElementById("app-manifest").href = URL.createObjectURL(manifestBlob);
+            } catch (e) {
+                console.warn("Manifest setup skip:", e);
+            }
+
+            // Registrazione Service Worker dinamico per supporto installabilità WebAPK / Offline
+            if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.protocol === "http:")) {
+                try {
+                    const swCode = `
+                        const CACHE_NAME = 'smartbudget-pro-v1';
+                        self.addEventListener('install', (e) => { self.skipWaiting(); });
+                        self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(
+                                caches.match(e.request).then((cached) => {
+                                    return cached || fetch(e.request).then((res) => {
+                                        if (e.request.method === 'GET' && res && res.status === 200) {
+                                            const copy = res.clone();
+                                            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+                                        }
+                                        return res;
+                                    }).catch(() => cached);
+                                })
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: "application/javascript" });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                } catch (err) {
+                    // Ambienti sandboxed possono bloccare SW via Blob; non bloccante
+                }
+            }
+        }
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const box = document.getElementById("native-pwa-prompt-box");
+            if (box) box.style.display = "block";
+        });
+
+        async function triggerNativePWAInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+                closeInstallModal();
+                showToast("Installazione avviata!");
+            }
+            deferredInstallPrompt = null;
+        }
+
+        /* ====================================================================
+           4. CALCOLO RISPARMIO CUMULATO E METRICHE
+           ==================================================================== */
+        function computeAnalytics() {
+            const today = getTodayISO();
+            let firstDay = state.startDate || today;
+
+            for (let i = 0; i < state.expenses.length; i++) {
+                if (state.expenses[i].date < firstDay) {
+                    firstDay = state.expenses[i].date;
+                }
+            }
+            if (firstDay > today) firstDay = today;
+
+            const dStart = new Date(firstDay + "T00:00:00");
+            const dToday = new Date(today + "T00:00:00");
+            const totalDays = Math.max(1, Math.floor((dToday - dStart) / 86400000) + 1);
+
+            const validExpenses = state.expenses.filter(e => e.date <= today);
+            const totalSpent = validExpenses.reduce((acc, e) => acc + Number(e.amount), 0);
+            const totalBudgetAllowed = totalDays * state.dailyBudget;
+            const totalSavings = totalBudgetAllowed - totalSpent;
+
+            const dayExpenses = state.expenses.filter(e => e.date === activeDate);
+            const daySpent = dayExpenses.reduce((acc, e) => acc + Number(e.amount), 0);
+            const dayRemaining = state.dailyBudget - daySpent;
+
+            return {
+                firstDay,
+                totalDays,
+                totalSpent,
+                totalSavings,
+                avgDaily: totalSpent / totalDays,
+                dayExpenses,
+                daySpent,
+                dayRemaining
+            };
+        }
+
+        /* ====================================================================
+           5. FORMATTAZIONE E RENDERING INTERFACCIA
+           ==================================================================== */
+        function formatCurrency(val, signed = false) {
+            const num = Math.abs(Number(val) || 0);
+            const str = num.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+            if (!signed) return str;
+            if (val > 0.004) return "+" + str;
+            if (val < -0.004) return "-" + str;
+            return "0,00 €";
+        }
+
+        function formatHumanDate(iso) {
+            const today = getTodayISO();
+            const yestDate = new Date();
+            yestDate.setDate(yestDate.getDate() - 1);
+            const yesterday = new Date(yestDate.getTime() - yestDate.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+
+            const parts = iso.split("-").map(Number);
+            const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+            const full = dt.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
+            if (iso === today) return { main: "Oggi", sub: full };
+            if (iso === yesterday) return { main: "Ieri", sub: full };
+            return {
+                main: dt.toLocaleDateString("it-IT", { day: "numeric", month: "long" }),
+                sub: full
+            };
+        }
+
+        function escapeHTML(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function getCategoryObj(id) {
+            return CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
+        }
+
+        function getPaymentObj(id) {
+            return PAYMENT_METHODS.find(p => p.id === id) || PAYMENT_METHODS[0];
+        }
+
+        function renderAll() {
+            const m = computeAnalytics();
+            const today = getTodayISO();
+
+            // Selettore data
+            const dateInfo = formatHumanDate(activeDate);
+            document.getElementById("ui-date-main").textContent = dateInfo.main;
+            document.getElementById("ui-date-sub").textContent = dateInfo.sub;
+            document.getElementById("ui-date-picker").value = activeDate;
+            document.getElementById("btn-next-day").disabled = (activeDate >= today);
+
+            // Hero Salvadanaio Cumulato
+            const heroVal = document.getElementById("ui-total-savings");
+            heroVal.textContent = formatCurrency(m.totalSavings, true);
+            heroVal.className = m.totalSavings >= 0 ? "hero-value" : "hero-value negative";
+            document.getElementById("ui-savings-period").textContent =
+                `Calcolato su ${m.totalDays} ${m.totalDays === 1 ? "giorno" : "giorni"} (dal ${m.firstDay.split("-").reverse().join("/")})`;
+            document.getElementById("ui-budget-chip").textContent = formatCurrency(state.dailyBudget);
+
+            // Card Budget Giornaliero
+            document.getElementById("ui-daily-title").textContent =
+                activeDate === today ? "Budget Rimanente di Oggi" : `Saldo del ${dateInfo.main}`;
+
+            const remEl = document.getElementById("ui-daily-remaining");
+            const badgeEl = document.getElementById("ui-daily-badge");
+            const progEl = document.getElementById("ui-daily-progress");
+
+            remEl.textContent = formatCurrency(m.dayRemaining, true);
+            document.getElementById("ui-daily-spent").textContent = formatCurrency(m.daySpent);
+            document.getElementById("ui-daily-budget-ref").textContent = formatCurrency(state.dailyBudget);
+
+            const ratio = state.dailyBudget > 0 ? (m.daySpent / state.dailyBudget) * 100 : 100;
+            progEl.style.width = Math.min(100, Math.max(0, ratio)) + "%";
+
+            if (m.dayRemaining >= 0) {
+                remEl.className = "daily-amount";
+                badgeEl.className = "badge";
+                badgeEl.textContent = "Risparmiato";
+                progEl.className = ratio >= 80 ? "progress-fill warn" : "progress-fill";
+            } else {
+                remEl.className = "daily-amount over";
+                badgeEl.className = "badge over";
+                badgeEl.textContent = "Sforato";
+                progEl.className = "progress-fill over";
+            }
+
+            // Lista movimenti del giorno
+            renderExpensesList(m.dayExpenses);
+
+            // Vista Analisi & Storico
+            renderAnalyticsView(m);
+
+            // Impostazioni
+            document.getElementById("set-budget-input").value = state.dailyBudget.toFixed(2);
+            document.getElementById("set-start-date").value = m.firstDay;
+        }
+
+        function renderExpensesList(list) {
+            const container = document.getElementById("ui-expenses-list");
+            document.getElementById("ui-day-count").textContent = list.length;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-box">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                        <h3>Nessuna spesa registrata</h3>
+                        <p>Stai risparmiando l'intero budget giornaliero di ${formatCurrency(state.dailyBudget)}. Tocca <strong>+</strong> in basso per aggiungere una spesa.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            container.innerHTML = sorted.map(item => {
+                const cat = getCategoryObj(item.category);
+                const pay = getPaymentObj(item.paymentMethod);
+                return `
+                    <div class="expense-item">
+                        <div class="exp-left">
+                            <div class="exp-icon">${cat.svg}</div>
+                            <div class="exp-info">
+                                <div class="exp-title">${item.note ? escapeHTML(item.note) : escapeHTML(item.category)}</div>
+                                <div class="exp-meta">
+                                    <span>${escapeHTML(item.category)}</span>
+                                    <span class="pay-tag">${pay.svg} ${escapeHTML(pay.label)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="exp-right">
+                            <span class="exp-price">-${formatCurrency(item.amount)}</span>
+                            <button type="button" class="del-btn" onclick="askDeleteExpense('${item.id}')" aria-label="Elimina">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderAnalyticsView(m) {
+            document.getElementById("stat-avg").textContent = formatCurrency(m.avgDaily);
+            document.getElementById("stat-avg-sub").textContent = `Budget: ${formatCurrency(state.dailyBudget)}/g`;
+            document.getElementById("stat-spent").textContent = formatCurrency(m.totalSpent);
+            document.getElementById("stat-days").textContent = `Su ${m.totalDays} ${m.totalDays === 1 ? "giorno" : "giorni"}`;
+
+            // 1. Metodi di pagamento
+            const payContainer = document.getElementById("ui-payment-bars");
+            const paySums = {};
+            state.expenses.forEach(e => {
+                paySums[e.paymentMethod] = (paySums[e.paymentMethod] || 0) + Number(e.amount);
+            });
+            const paySorted = Object.entries(paySums).sort((a, b) => b[1] - a[1]);
+
+            if (paySorted.length === 0) {
+                payContainer.innerHTML = `<p class="date-sub">Nessun dato disponibile. Registra la prima spesa!</p>`;
+            } else {
+                const total = paySorted.reduce((s, [, v]) => s + v, 0);
+                payContainer.innerHTML = paySorted.map(([method, val]) => {
+                    const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                    const pObj = getPaymentObj(method);
+                    return `
+                        <div class="bar-row">
+                            <div class="bar-labels">
+                                <span style="display:inline-flex; align-items:center; gap:6px;">${pObj.svg} ${escapeHTML(pObj.label)}</span>
+                                <span>${formatCurrency(val)} (${pct}%)</span>
+                            </div>
+                            <div class="progress-track" style="height: 8px;">
+                                <div class="progress-fill" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // 2. Categorie
+            const catContainer = document.getElementById("ui-category-bars");
+            const catSums = {};
+            state.expenses.forEach(e => {
+                catSums[e.category] = (catSums[e.category] || 0) + Number(e.amount);
+            });
+            const catSorted = Object.entries(catSums).sort((a, b) => b[1] - a[1]);
+
+            if (catSorted.length === 0) {
+                catContainer.innerHTML = `<p class="date-sub">Nessuna categoria registrata.</p>`;
+            } else {
+                const total = catSorted.reduce((s, [, v]) => s + v, 0);
+                catContainer.innerHTML = catSorted.map(([cat, val]) => {
+                    const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                    const cObj = getCategoryObj(cat);
+                    return `
+                        <div class="bar-row">
+                            <div class="bar-labels">
+                                <span style="display:inline-flex; align-items:center; gap:6px;">${cObj.svg} ${escapeHTML(cat)}</span>
+                                <span>${formatCurrency(val)} (${pct}%)</span>
+                            </div>
+                            <div class="progress-track" style="height: 8px;">
+                                <div class="progress-fill" style="width: ${pct}%; background: #0d9488;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // 3. Riepilogo giorno per giorno
+            const histContainer = document.getElementById("ui-history-days");
+            const today = getTodayISO();
+            const cursor = new Date(today + "T00:00:00");
+            const limit = new Date(m.firstDay + "T00:00:00");
+            const rows = [];
+            let guard = 0;
+
+            while (cursor >= limit && guard < 90) {
+                const iso = new Date(cursor.getTime() - cursor.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+                const dItems = state.expenses.filter(e => e.date === iso);
+                const dSpent = dItems.reduce((s, e) => s + Number(e.amount), 0);
+                const dSaved = state.dailyBudget - dSpent;
+                const dHuman = formatHumanDate(iso);
+                const isPos = dSaved >= 0;
+
+                rows.push(`
+                    <button type="button" class="history-row" onclick="jumpToDay('${iso}')">
+                        <div>
+                            <div style="font-size: 14px; font-weight: 800;">${dHuman.main}</div>
+                            <div class="date-sub">${dHuman.sub} • ${dItems.length} ${dItems.length === 1 ? "voce" : "voci"}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <span class="badge ${isPos ? "" : "over"}" style="font-size: 12px;">${formatCurrency(dSaved, true)}</span>
+                            <div class="date-sub" style="margin-top: 3px;">Speso: ${formatCurrency(dSpent)}</div>
+                        </div>
+                    </button>
+                `);
+
+                cursor.setDate(cursor.getDate() - 1);
+                guard++;
+            }
+            histContainer.innerHTML = rows.join("");
+        }
+
+        /* ====================================================================
+           6. GESTIONE CHIP FORM & AZIONI UTENTE
+           ==================================================================== */
+        function buildFormChips() {
+            const payWrap = document.getElementById("payment-chips-container");
+            payWrap.innerHTML = PAYMENT_METHODS.map(p => `
+                <button type="button" class="select-chip ${p.id === formPayment ? "active" : ""}" onclick="selectPaymentChip('${p.id}')">
+                    ${p.svg}
+                    <span>${p.label}</span>
+                </button>
+            `).join("");
+
+            const catWrap = document.getElementById("category-chips-container");
+            catWrap.innerHTML = CATEGORIES.map(c => `
+                <button type="button" class="select-chip ${c.id === formCategory ? "active" : ""}" onclick="selectCategoryChip('${c.id}')">
+                    ${c.svg}
+                    <span>${c.id}</span>
+                </button>
+            `).join("");
+        }
+
+        function selectPaymentChip(id) {
+            formPayment = id;
+            buildFormChips();
+        }
+
+        function selectCategoryChip(id) {
+            formCategory = id;
+            buildFormChips();
+        }
+
+        function switchView(name) {
+            ["dashboard", "analytics", "settings"].forEach(v => {
+                document.getElementById("view-" + v).classList.toggle("active", v === name);
+                const nav = document.getElementById("nav-" + v);
+                if (nav) nav.classList.toggle("active", v === name);
+            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function shiftDay(delta) {
+            const parts = activeDate.split("-").map(Number);
+            const dt = new Date(parts[0], parts[1] - 1, parts[2] + delta);
+            const next = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+            if (next <= getTodayISO()) {
+                activeDate = next;
+                renderAll();
+            }
+        }
+
+        function setDateDirect(val) {
+            if (!val) return;
+            activeDate = val;
+            renderAll();
+        }
+
+        function jumpToDay(iso) {
+            activeDate = iso;
+            switchView("dashboard");
+            renderAll();
+        }
+
+        function openExpenseModal() {
+            document.getElementById("inp-amount").value = "";
+            document.getElementById("inp-note").value = "";
+            document.getElementById("inp-date").value = activeDate;
+            buildFormChips();
+            document.getElementById("modal-expense").classList.add("open");
+            setTimeout(() => document.getElementById("inp-amount").focus(), 90);
+        }
+
+        function closeExpenseModal() {
+            document.getElementById("modal-expense").classList.remove("open");
+        }
+
+        function submitExpense(e) {
+            e.preventDefault();
+            const rawVal = document.getElementById("inp-amount").value.replace(",", ".");
+            const amount = parseFloat(rawVal);
+            if (isNaN(amount) || amount <= 0) {
+                showToast("Inserisci un importo valido");
+                return;
+            }
+
+            const dateVal = document.getElementById("inp-date").value || activeDate;
+            const noteVal = document.getElementById("inp-note").value.trim();
+
+            const entry = {
+                id: "sp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                amount: Math.round(amount * 100) / 100,
+                paymentMethod: formPayment,
+                category: formCategory,
+                date: dateVal,
+                note: noteVal,
+                createdAt: Date.now()
+            };
+
+            state.expenses.push(entry);
+            activeDate = dateVal;
+            saveData();
+            closeExpenseModal();
+            renderAll();
+            showToast(`Spesa di ${formatCurrency(entry.amount)} salvata`);
+        }
+
+        function askDeleteExpense(id) {
+            openConfirm("Elimina spesa", "Vuoi rimuovere questa spesa? Il saldo e il risparmio verranno aggiornati.", () => {
+                state.expenses = state.expenses.filter(item => item.id !== id);
+                saveData();
+                renderAll();
+                showToast("Spesa eliminata");
+            });
+        }
+
+        function applyBudgetPreset(val) {
+            document.getElementById("set-budget-input").value = val.toFixed(2);
+        }
+
+        function saveBudgetSetting() {
+            const val = parseFloat(document.getElementById("set-budget-input").value.replace(",", "."));
+            if (isNaN(val) || val <= 0) {
+                showToast("Inserisci un budget superiore a 0 €");
+                return;
+            }
+            state.dailyBudget = Math.round(val * 100) / 100;
+            saveData();
+            renderAll();
+            showToast(`Budget giornaliero: ${formatCurrency(state.dailyBudget)}`);
+            switchView("dashboard");
+        }
+
+        function saveStartDateSetting(val) {
+            if (!val) return;
+            state.startDate = val;
+            saveData();
+            renderAll();
+            showToast("Data di inizio aggiornata");
+        }
+
+        /* ====================================================================
+           7. ESPORTAZIONE BACKUP (JSON/CSV), IMPORTAZIONE E DOWNLOAD APP HTML
+           ==================================================================== */
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        function exportJSON() {
+            const payload = {
+                app: "SmartBudget Pro",
+                exportedAt: new Date().toISOString(),
+                data: state
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            triggerBlobDownload(blob, `SmartBudget_Backup_${getTodayISO()}.json`);
+            showToast("Backup JSON esportato");
+        }
+
+        function importJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const incoming = parsed.data ? parsed.data : parsed;
+                    if (!incoming || !Array.isArray(incoming.expenses)) {
+                        throw new Error("Formato non valido");
+                    }
+                    state = {
+                        dailyBudget: Number(incoming.dailyBudget) > 0 ? Number(incoming.dailyBudget) : 30.00,
+                        startDate: incoming.startDate || getTodayISO(),
+                        expenses: incoming.expenses,
+                        theme: incoming.theme === "dark" ? "dark" : "light"
+                    };
+                    applyTheme();
+                    saveData();
+                    renderAll();
+                    showToast(`Ripristinate ${state.expenses.length} spese!`);
+                } catch (err) {
+                    showToast("Errore: file JSON non valido");
+                }
+                event.target.value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        function exportCSV() {
+            if (state.expenses.length === 0) {
+                showToast("Nessuna spesa da esportare");
+                return;
+            }
+            const header = ["Data", "Categoria", "Metodo Pagamento", "Nota", "Importo EUR"];
+            const rows = [...state.expenses]
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map(e => [
+                    e.date,
+                    `"${(e.category || "").replace(/"/g, '""')}"`,
+                    `"${(e.paymentMethod || "").replace(/"/g, '""')}"`,
+                    `"${(e.note || "").replace(/"/g, '""')}"`,
+                    Number(e.amount).toFixed(2).replace(".", ",")
+                ]);
+            const csv = "\uFEFF" + [header.join(";"), ...rows.map(r => r.join(";"))].join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            triggerBlobDownload(blob, `SmartBudget_Spese_${getTodayISO()}.csv`);
+            showToast("File CSV scaricato");
+        }
+
+        function downloadStandaloneHTML() {
+            try {
+                // Clona il documento pulito chiudendo eventuali modali aperte e incorporando i dati correnti
+                const docClone = document.documentElement.cloneNode(true);
+                docClone.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+                const toastEl = docClone.querySelector("#ui-toast");
+                if (toastEl) toastEl.classList.remove("show");
+
+                const fullHTML = "<!DOCTYPE html>\n" + docClone.outerHTML;
+                const blob = new Blob([fullHTML], { type: "text/html;charset=utf-8" });
+                triggerBlobDownload(blob, "SmartBudget_Pro.html");
+                showToast("App SmartBudget_Pro.html scaricata!");
+            } catch (err) {
+                showToast("Impossibile generare il download in questo contesto");
+            }
+        }
+
+        function confirmResetAll() {
+            openConfirm("Azzera tutti i dati", "Tutte le spese registrate verranno cancellate definitivamente. Vuoi procedere?", () => {
+                state.expenses = [];
+                state.startDate = getTodayISO();
+                saveData();
+                renderAll();
+                showToast("Dati azzerati");
+                switchView("dashboard");
+            });
+        }
+
+        /* ====================================================================
+           8. MODALI, TEMA & TOAST
+           ==================================================================== */
+        let confirmCallback = null;
+
+        function openConfirm(title, text, onYes) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-text").textContent = text;
+            confirmCallback = onYes;
+            document.getElementById("modal-confirm").classList.add("open");
+        }
+
+        function closeConfirmModal() {
+            document.getElementById("modal-confirm").classList.remove("open");
+            confirmCallback = null;
+        }
+
+        document.getElementById("confirm-yes-btn").addEventListener("click", () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        function openInstallModal() {
+            document.getElementById("modal-install").classList.add("open");
+        }
+
+        function closeInstallModal() {
+            document.getElementById("modal-install").classList.remove("open");
+        }
+
+        function applyTheme() {
+            document.documentElement.setAttribute("data-theme", state.theme);
+            const svg = document.getElementById("theme-svg");
+            if (state.theme === "dark") {
+                svg.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+            } else {
+                svg.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+            }
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            applyTheme();
+            saveData();
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const el = document.getElementById("ui-toast");
+            el.textContent = message;
+            el.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+        }
+
+        /* ====================================================================
+           9. AVVIO APPLICAZIONE
+           ==================================================================== */
+        window.onload = function() {
+            initPWAInfrastructure();
+            loadData();
+            applyTheme();
+            buildFormChips();
+            renderAll();
+        };
+    </script>
+
+</body></html>
